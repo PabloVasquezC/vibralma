@@ -1,215 +1,261 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import ActivitiesSection from "@/components/activities-section"
-import GallerySection from "@/components/gallery-section"
-import ServicesSection from "@/components/services-section"
-import CollaboratorsSection from "@/components/collaborators-section" // Assuming default export
-import { N8nChat } from "@/components/N8n"
-import { Instagram, Facebook, MessageCircle } from "lucide-react"
 import Image from "next/image"
-import { FadeIn, Float, ScaleIn } from "@/components/ui/motion-wrapper"
-import TestimonialsSection from "@/components/testimonials-section"
-import PurposeSection from "@/components/purpose-section"
+import { Cotizar } from "@/components/cotizar"
+import { Gong } from "@/components/gong"
+import { Talleres } from "@/components/talleres"
+import {
+  aceites, contacto, empresas, esMuestra, experiencias, queTraer, sesiones, wa, type Sesion,
+} from "@/lib/vibralma"
 
-export const revalidate = 10
+// La agenda se recalcula sola: cuando una sesión termina, pasa a las anteriores.
+export const revalidate = 1800
 
+const zona = "America/Santiago"
+const parte = (iso: string, o: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("es-CL", { timeZone: zona, ...o }).format(new Date(iso))
+const hora = (iso: string) => parte(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+const fechaLarga = (iso: string) => parte(iso, { weekday: "long", day: "numeric", month: "long" }).replace(",", "")
 
-export default function HomePage() {
+function enlaceCalendario(s: Sesion) {
+  const f = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, "")
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${s.titulo}, Vibralma`,
+    dates: `${f(s.inicio)}/${f(s.fin)}`,
+    location: s.lugar,
+    details: `${s.aporte}. Trae: ${queTraer.join(", ").toLowerCase()}.`,
+  })
+  return `https://calendar.google.com/calendar/render?${q}`
+}
+
+const Marca = ({ children }: { children: React.ReactNode }) =>
+  esMuestra ? <span className="marca">{children}</span> : null
+
+function TarjetaSesion({ s }: { s: Sesion }) {
   return (
-    <main className="relative min-h-screen">
-
-      <section id="inicio" className="min-h-screen flex items-center justify-center px-6 ">
-        <div className="container mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
-            <div className="text-center lg:text-left">
-              <FadeIn delay={0.1}>
-                <Float>
-                  <Image
-                    src="/vibralma-logo-removed-bg.png"
-                    alt="Logo Vibralma"
-                    width={300}
-                    height={300}
-                    className="mx-auto lg:mx-0 mb-6 drop-shadow-xl"
-                    priority
-                  />
-                </Float>
-              </FadeIn>
-              <FadeIn delay={0.2} direction="up">
-                <h1 className="text-5xl md:text-7xl font-serif font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent mb-6 text-balance">
-                  Un viaje de Sanación
-                </h1>
-              </FadeIn>
-              <FadeIn delay={0.3} direction="up">
-                <p className="text-lg md:text-xl text-foreground/80 mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                  Especialistas en Bienestar Organizacional y Desarrollo Humano. Transformamos entornos laborales mediante
-                  terapia de sonidos, coaching psicológico y técnicas holísticas.
-                </p>
-              </FadeIn>
-              <FadeIn delay={0.4} direction="up">
-                <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4">
-                  <Button asChild size="lg" className="text-base shadow-lg shadow-primary/20">
-                    <Link href="#servicios">Descubre nuestros servicios</Link>
-                  </Button>
-                  <Button asChild size="lg" className="text-base shadow-lg shadow-primary/20">
-                    <Link href="#contacto">Contactar</Link>
-                  </Button>
-                </div>
-              </FadeIn>
-            </div>
-            <div className="relative">
-              <FadeIn delay={0.2} direction="left">
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-primary/10">
-                  <img
-                    src="/foto-principal.png"
-                    alt="Terapia de sonidos con cuencos tibetanos"
-                    className="h-full w-full object-cover aspect-[1/1]"
-                  />
-                </div>
-              </FadeIn>
-            </div>
-          </div>
+    <article className="sesion">
+      <div className="sesion-fecha">
+        <span>{parte(s.inicio, { weekday: "long" })}</span>
+        <strong>{parte(s.inicio, { day: "numeric" })}</strong>
+        <span>{parte(s.inicio, { month: "long" })}</span>
+      </div>
+      <div className="sesion-datos">
+        <h3>{s.titulo}</h3>
+        {s.ejemplo && <Marca>Fecha de ejemplo</Marca>}
+        <p className="sesion-clave">
+          {hora(s.inicio)} a {hora(s.fin)} horas
+          <br />
+          {s.mapa ? (
+            <a href={s.mapa} target="_blank" rel="noopener noreferrer">{s.lugar}</a>
+          ) : s.lugar}
+          <br />
+          {s.aporte}
+        </p>
+        <p>{s.detalle}</p>
+        <div className="acciones">
+          {s.ingreso === "cupos" && (
+            <a
+              className="btn btn-tinta"
+              href={wa(`Hola Hugo, quiero inscribirme en la sesión del ${fechaLarga(s.inicio)} en ${s.lugar}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inscribirme por WhatsApp
+            </a>
+          )}
+          <a
+            className={s.ingreso === "cupos" ? "enlace" : "btn btn-tinta"}
+            href={enlaceCalendario(s)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Guardar en mi calendario
+          </a>
         </div>
-      </section>
-
-      <ActivitiesSection />
-
-      <GallerySection />
-
-      <section id="nosotros" className="py-24 px-6 bg-gradient-to-br from-background via-muted/40 to-background border-t border-border/40">
-        <div className="container mx-auto max-w-6xl">
-          <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
-            <div className="order-2 md:order-1">
-              <ScaleIn>
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-secondary/10">
-                  <Image
-                    src="/foto-kong.png"
-                    alt="Sesión de sanación con gongs y cuencos"
-                    className="w-full h-auto"
-                    width={500}
-                    height={500}
-                  />
-                </div>
-              </ScaleIn>
-            </div>
-            <div className="order-1 md:order-2">
-              <FadeIn direction="right">
-                <h2 className="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent mb-6">
-                  Bienestar Integral para tu Organización
-                </h2>
-                <p className="text-foreground/80 leading-relaxed mb-6">
-                  Somos un equipo multidisciplinario dedicado a la prevención del estrés y el Burnout en entornos de alta
-                  exigencia como educación, salud y servicios.
-                </p>
-                <p className="text-foreground/80 leading-relaxed mb-6">
-                  Nuestro enfoque abarca desde estimulación sensorial para bebés hasta resiliencia emocional para
-                  funcionarios de hospitales, ofreciendo más de 15 talleres y técnicas especializadas.
-                </p>
-                <div className="grid grid-cols-2 gap-6 mt-8">
-                  <div className="text-center p-6 bg-gradient-to-br from-primary/10 to-secondary/10 backdrop-blur-sm rounded-xl border-2 border-primary/20">
-                    <div className="text-3xl font-bold text-primary mb-2">15+</div>
-                    <div className="text-sm font-medium text-foreground/70">Talleres y Técnicas</div>
-                  </div>
-                  <div className="text-center p-6 bg-gradient-to-br from-secondary/10 to-accent/10 backdrop-blur-sm rounded-xl border-2 border-secondary/20">
-                    <div className="text-3xl font-bold text-secondary mb-2">20+</div>
-                    <div className="text-sm font-medium text-foreground/70">Servicios Disponibles</div>
-                  </div>
-                </div>
-              </FadeIn>
-            </div>
-          </div>
-
-          <CollaboratorsSection />
-        </div>
-      </section>
-
-      <PurposeSection />
-
-      <section id="servicios" className="py-24 px-6 bg-gradient-to-b from-muted/40 to-background border-t border-border/40">
-        <div className="container mx-auto max-w-6xl">
-          <FadeIn direction="up">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">Nuestros Servicios</h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto">
-                Soluciones integrales para el bienestar de tu equipo y organización
-              </p>
-            </div>
-          </FadeIn>
-
-          <ServicesSection />
-        </div>
-      </section>
-
-      <TestimonialsSection />
-
-      <section id="contacto" className="py-24 px-6 bg-gradient-to-t from-primary/10 via-background to-background border-t border-border/40">
-        <div className="container mx-auto max-w-4xl">
-          <FadeIn direction="up">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-accent via-primary to-secondary bg-clip-text text-transparent mb-4">
-                Comienza tu viaje
-              </h2>
-              <p className="text-foreground/80">Contáctanos para transformar el bienestar de tu organización</p>
-            </div>
-          </FadeIn>
-
-          <FadeIn delay={0.2}>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                <div className="p-6 bg-gradient-to-br from-card to-primary/5 backdrop-blur-sm rounded-xl border-2 border-primary/20 shadow-lg">
-                  <h3 className="font-semibold text-foreground mb-4 text-lg">Información de Contacto</h3>
-                  <div className="space-y-4 text-sm">
-                    <div>
-                      <div className="text-foreground/60 mb-1 font-medium">Dirección</div>
-                      <div className="text-foreground">Alicia Morel #2437, Curicó, Chile</div>
-                    </div>
-                    <div>
-                      <div className="text-foreground/60 mb-1 font-medium">Teléfono / WhatsApp</div>
-                      <div className="text-foreground">+56 9 7334 3929</div>
-                    </div>
-                    <div>
-                      <div className="text-foreground/60 mb-1 font-medium">Correo Electrónico</div>
-                      <div className="text-foreground">vibralma.sa@gmail.com</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 bg-gradient-to-br from-card to-secondary/5 backdrop-blur-sm rounded-xl border-2 border-secondary/20 shadow-lg">
-                  <h3 className="font-semibold text-foreground mb-4 text-lg">Síguenos</h3>
-                  <div className="flex gap-4">
-                    <Link href="https://www.instagram.com/vibralma_sonidos_ancestrales/" target="_blank" className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors font-medium">
-                      <Instagram className="w-5 h-5" />
-                      Instagram
-                    </Link>
-                    <Link href="https://www.facebook.com/vibralma.sonidos.ancestrales" target="_blank" className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors font-medium">
-                      <Facebook className="w-5 h-5" />
-                      Facebook
-                    </Link>
-                    <Link href="https://wa.me/56973343929" target="_blank" className="flex items-center gap-2 text-foreground/70 hover:text-primary transition-colors font-medium">
-                      <MessageCircle className="w-5 h-5" />
-                      WhatsApp
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-1 bg-white rounded-xl overflow-hidden h-full min-h-[600px] shadow-lg">
-                <iframe
-                  src="https://n8n.fluxia.cl/form/84cdbdaf-aad0-4e46-a24e-30fb94fd85b1"
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  title="Formulario de contacto"
-                  className="w-full h-full min-h-[600px]"
-                  style={{ backgroundColor: 'transparent' }}
-                />
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
-      <N8nChat />
-    </main>
+      </div>
+    </article>
   )
 }
 
+export default function Inicio() {
+  const ahora = Date.now()
+  const proximas = sesiones
+    .filter((s) => Date.parse(s.fin) > ahora)
+    .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))
+  const anteriores = sesiones
+    .filter((s) => Date.parse(s.fin) <= ahora && !s.ejemplo)
+    .sort((a, b) => Date.parse(b.inicio) - Date.parse(a.inicio))
+    .slice(0, 3)
 
+  return (
+    <>
+      {esMuestra && (
+        <p className="aviso">Propuesta para Vibralma. Lo marcado en amarillo falta confirmarlo.</p>
+      )}
+
+      <header className="barra">
+        <a href="#inicio" className="logo">
+          <Image src="/muestra/logo.png" alt="Vibralma, sonidos ancestrales" width={775} height={499} priority />
+        </a>
+        <nav aria-label="Secciones">
+          <a href="#sesiones">Sesiones</a>
+          <a href="#empresas">Empresas</a>
+          <a href="#talleres">Talleres</a>
+          <a href="#aceites">Aceites</a>
+        </nav>
+        <a className="btn btn-tinta" href={wa("Hola Hugo, tengo una consulta sobre Vibralma.")} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      </header>
+
+      <main>
+        <section className="portada" id="inicio">
+          <div className="portada-texto">
+            <h1>Sonidos que sanan tu esencia</h1>
+            <p>
+              Terapia de sonidos en Curicó con gongs, cuencos y tambores ancestrales.
+              Te recuestas, cierras los ojos y el resto lo hace el sonido.
+            </p>
+            <div className="acciones">
+              <a className="btn btn-oro" href="#sesiones">Ver próximas sesiones</a>
+              <a className="btn btn-claro" href="#empresas">Llevarla a mi empresa</a>
+            </div>
+          </div>
+          <Gong />
+        </section>
+
+        <section className="seccion sesiones" id="sesiones">
+          <div className="sesiones-lista">
+            <h2>Próximas sesiones</h2>
+            {proximas.length ? (
+              proximas.map((s) => <TarjetaSesion key={s.inicio} s={s} />)
+            ) : (
+              <div className="sin-fecha">
+                <p>La próxima fecha se anuncia pronto. Escríbenos y te avisamos apenas esté lista.</p>
+                <a className="btn btn-tinta" href={wa("Hola Hugo, avísame cuando haya una nueva sesión de sonidos.")} target="_blank" rel="noopener noreferrer">
+                  Avísenme por WhatsApp
+                </a>
+              </div>
+            )}
+            <div className="anteriores">
+              <h3>Últimos encuentros</h3>
+              <ul>
+                {anteriores.map((s) => (
+                  <li key={s.inicio}>
+                    <span>{parte(s.inicio, { day: "numeric", month: "long" })}</span> {s.lugar}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <aside className="primera-vez">
+            <Image src="/muestra/plaza.webp" alt="Decenas de personas recostadas en el pasto durante una sesión en Plaza La Estrella" width={773} height={535} sizes="(max-width: 900px) 100vw, 480px" />
+            <h3>Si es tu primera vez</h3>
+            <p>Llega 15 minutos antes para acomodarte. Dura una hora y no necesitas experiencia.</p>
+            <p>Trae esto contigo:</p>
+            <ul>{queTraer.map((q) => <li key={q}>{q}</li>)}</ul>
+          </aside>
+        </section>
+
+        <section className="empresas" id="empresas">
+          <div className="seccion empresas-grilla">
+            <div>
+              <h2>Una pausa de verdad para tu equipo</h2>
+              <p className="bajada">
+                Vamos a tu empresa o los recibimos en nuestro espacio. Puede ser una sesión de una hora
+                o un día completo con coaching laboral, trabajo en equipo y terapia de sonidos.
+              </p>
+              <p className="sence">
+                Opción de financiarlo con franquicia tributaria SENCE. <Marca>Por confirmar</Marca>
+              </p>
+              <h3>Equipos que ya hicieron la pausa</h3>
+              <dl>
+                {empresas.casos.map((c) => (
+                  <div key={c.nombre}>
+                    <dt>{c.nombre}</dt>
+                    <dd>{c.texto}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="empresas-lado">
+              <Image src="/muestra/empresa.webp" alt="Equipo de trabajo con los brazos en alto durante una dinámica grupal" width={777} height={644} sizes="(max-width: 900px) 100vw, 480px" />
+              <Cotizar />
+            </div>
+            <div className="citas">
+              {empresas.citas.map((c) => <blockquote key={c}>“{c}”</blockquote>)}
+              <p>Equipo de Artemio, después de su sesión</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="seccion" id="experiencias">
+          <h2>También a tu medida</h2>
+          <div className="experiencias">
+            {experiencias.map((e) => (
+              <article key={e.nombre}>
+                <Image src={e.foto} alt={e.alt} width={777} height={783} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 290px" />
+                <h3>{e.nombre}</h3>
+                <p>{e.texto}</p>
+                {e.dato && <p className="precio">{e.dato} {e.porConfirmar && <Marca>Por confirmar</Marca>}</p>}
+                <a className="enlace" href={wa(e.mensaje)} target="_blank" rel="noopener noreferrer">Consultar</a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="talleres" id="talleres">
+          <div className="seccion">
+            <h2>Talleres y quienes los guían</h2>
+            <p className="bajada">
+              Hugo Polz dirige Vibralma junto a un equipo de terapeutas y talleristas de la zona.
+              Se combinan según lo que necesite tu grupo.
+            </p>
+            <Talleres />
+          </div>
+        </section>
+
+        <section className="seccion" id="aceites">
+          <h2>Aceites para seguir en casa</h2>
+          <p className="bajada">
+            Mezclas de aceites esenciales Kuruko, en frascos de 10 cc.
+            Llevando 3 o más tienes 10% de descuento. <Marca>Por confirmar</Marca>
+          </p>
+          <ul className="aceites">
+            {aceites.map((a) => (
+              <li key={a.nombre}>
+                <Image src={`/muestra/${a.foto}.webp`} alt={`Frasco de ${a.nombre}`} width={290} height={740} />
+                <h3>{a.nombre}</h3>
+                <p className="guia">{a.tipo}</p>
+                <p>{a.notas}</p>
+                <a className="enlace" href={wa(`Hola Hugo, quiero el aceite ${a.nombre}. ¿Qué valor tiene?`)} target="_blank" rel="noopener noreferrer">
+                  Pedir<span className="oculto"> {a.nombre}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+
+      <footer id="contacto">
+        <div className="seccion">
+          <div>
+            <h2>Conversemos</h2>
+            <p>Cuéntanos si es para ti, para tu grupo o para tu empresa.</p>
+            <a className="btn btn-oro" href={wa("Hola Hugo, quiero saber más de la terapia de sonidos.")} target="_blank" rel="noopener noreferrer">
+              Escribir al {contacto.telefono}
+            </a>
+          </div>
+          <address>
+            <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
+            <span>{contacto.direccion}</span>
+            <a href={contacto.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href={contacto.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+          </address>
+          <p className="salud">
+            La terapia de sonidos acompaña el bienestar y no reemplaza la atención de un profesional de la salud.
+          </p>
+        </div>
+      </footer>
+    </>
+  )
+}

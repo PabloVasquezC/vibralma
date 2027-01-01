@@ -1,84 +1,28 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Nunito, Tenor_Sans } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
-import { PageTransition } from "@/components/page-transition"
-import { Navigation } from "@/components/navigation"
- // Assuming FloatingLines is imported from this path
-import { ThemeProvider } from "@/components/theme-provider"
+import { esMuestra } from "@/lib/vibralma"
 import "./globals.css"
 
-const cormorant = Inter({
-  subsets: ["latin"],
-  variable: "--font-serif",
-})
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-})
+const titulos = Tenor_Sans({ subsets: ["latin"], weight: "400", variable: "--f-titulos" })
+const texto = Nunito({ subsets: ["latin"], variable: "--f-texto" })
 
 export const metadata: Metadata = {
-  title: "Vibralma - Un viaje de Sanación",
+  title: "Vibralma, terapia de sonidos en Curicó",
   description:
-    "Especialistas en Bienestar Organizacional y Desarrollo Humano. Terapia de sonidos, coaching psicológico y técnicas holísticas en Curicó, Chile.",
-  generator: "v0.app",
-  icons: {
-    icon: [
-      {
-        url: "/vibralma-logo-removed-bg.png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/vibralma-logo-removed-bg.png",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/vibralma-logo-removed-bg.png",
-        type: "image/svg+xml",
-      },
-    ],
-    apple: "/vibralma-logo-removed-bg.png",
-  },
+    "Terapia de sonidos con gongs, cuencos y tambores ancestrales en Curicó. Próximas sesiones, talleres de bienestar para empresas y sesiones individuales.",
+  icons: { icon: "/vibralma-logo-removed-bg.png", apple: "/vibralma-logo-removed-bg.png" },
+  robots: esMuestra ? { index: false, follow: false } : undefined,
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export const viewport: Viewport = { themeColor: "#ffffff" }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
-      <body className={`${inter.variable} ${cormorant.variable} font-sans antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          forcedTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <div className="fixed inset-0 -z-10 bg-gray-100 dark:bg-neutral-900" />
-          <Navigation />
-          <PageTransition>{children}</PageTransition>
-          <footer className="py-12 px-6 border-t-2 border-border bg-gradient-to-b from-transparent to-primary/3 relative z-10">
-            <div className="container mx-auto text-center">
-              <p className="text-sm text-foreground/70 font-medium">
-                © {new Date().getFullYear()} Vibralma. Todos los derechos reservados.
-              </p>
-              <p className="text-sm text-foreground/70 font-medium mt-2">
-                Sitio web construido por{" "}
-                <a
-                  href="https://fluxia.cl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold hover:text-primary transition-colors hover:underline"
-                >
-                  Fluxia
-                </a>
-              </p>
-            </div>
-          </footer>
-          <Analytics />
-        </ThemeProvider>
+    <html lang="es-CL" className={`${titulos.variable} ${texto.variable}`}>
+      <body>
+        {children}
+        <Analytics />
       </body>
     </html>
   )
